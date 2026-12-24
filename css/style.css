@@ -1,142 +1,443 @@
-#map{
-    height: 100vh;
-    width: 100%;
+@font-face{
+    font-family: "El Messiri";
+    src: url("fonts/el-messiri-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
 }
 
-.masjidimage{
-    height: 172px;
-    width: 180px;
-    border: 1.9px solid rgb(245, 226, 13);
-    border-radius: 50%;    
+@font-face{
+    font-family: "Amiri Quran";
+    src: url("fonts/amiri-quran.woff2") format("woff2");
+    font-display: swap;
 }
 
-.leaflet-popup-content img {
-    margin: 0 auto;
-    display: block;
+:root{
+    --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 84' preserveAspectRatio='none'%3E%3Cpath d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3C/svg%3E");
+    --heading: "El Messiri", Georgia, serif;
+    --teal: #054150;
+    --teal-dark: #032d38;
+    --teal-tint: #e8f0f1;
+    --gold: #e9c62b;
+    --text: #16282d;
+    --muted: #55686e;
+    --line: #d7e0e2;
 }
 
-.header{
-    text-align: center;
-    font-size: 16px;
-    margin-top: -25px;
-    font-weight: bold;
-}
+*{ box-sizing: border-box; }
+[hidden]{ display: none !important; }
 
-.leaflet-popup-content {
-    width: auto;
-    height: auto;
-    background: rgb(5, 65, 80);
-    color: white;
-    border: 2px solid rgb(235, 220, 11);
+html, body{ height: 100%; }
+
+body{
     margin: 0;
-    border-radius: 11px;
-    padding: 8px;
-    line-height: 1.7;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 410px minmax(0, 1fr);
+    grid-template-areas: "top map" "panel map";
+    color: var(--text);
+    background: white;
+    font: 15px/1.45 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-.leaflet-popup-content-wrapper {
-    background: rgb(5, 65, 80);
-    padding: 0%;
-}
+button, input{ font: inherit; }
+button{ cursor: pointer; }
+:focus-visible{ outline: 3px solid var(--gold); outline-offset: 2px; }
 
-.leaflet-container a.leaflet-popup-close-button{
+/* ---- Header: the sky changes with the prayer times ---- */
+.top{
+    grid-area: top;
+    position: relative;
+    min-height: 176px;
+    padding: 22px 22px 0;
     color: white;
+    background: linear-gradient(#04182b, #0b3a4f 60%, #2f7482);
+    border-bottom: 3px solid var(--gold);
 }
-
-.prayertime{
-    color: rgb(248, 248, 13);
+.top[data-sky="dawn"]{ background: linear-gradient(#12294a, #4d4272 58%, #e39a72); }
+.top[data-sky="day"]{ background: linear-gradient(#054a66, #14708c 58%, #93ccd2); }
+.top[data-sky="late"]{ background: linear-gradient(#07404f, #2c6a68 58%, #ecbc62); }
+.top[data-sky="sunset"]{ background: linear-gradient(#1a2150, #75325f 58%, #ef9150); }
+.top::before{       /* masjid skyline */
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 86px;
+    background: url("../img/skyline.svg") bottom center repeat-x;
 }
+.top[data-sky="night"]::after{      /* stars */
+    content: "";
+    position: absolute;
+    inset: 0 0 70px;
+    background:
+        radial-gradient(circle at 92% 22%, #fff 1.3px, transparent 2px),
+        radial-gradient(circle at 78% 62%, #fff 1px, transparent 1.6px),
+        radial-gradient(circle at 97% 70%, #ffe9a0 1.2px, transparent 2px),
+        radial-gradient(circle at 86% 88%, #fff 1px, transparent 1.6px),
+        radial-gradient(circle at 60% 92%, #fff 1px, transparent 1.6px),
+        radial-gradient(circle at 4% 12%, #fff 1px, transparent 1.6px),
+        radial-gradient(circle at 34% 8%, #ffe9a0 1px, transparent 1.6px);
+}
+.top h1{ margin: 0; font: 700 31px/1.15 var(--heading); }
+.top p{ position: relative; z-index: 1; margin: 4px 0 0; font-size: 15px; }
+.top p b{ color: #ffe27a; }
 
-.headings{
+/* ---- Panel ---- */
+/* The tabs stay in place and .pages scrolls */
+.panel{ grid-area: panel; min-height: 0; display: flex; flex-direction: column; background: var(--teal-tint); }
+.pages{ flex: 1; min-height: 0; overflow-y: auto; scrollbar-color: #9db4b9 transparent; }
+
+.tabs{ display: flex; flex: none; background: var(--teal-dark); }
+.tabs button{
+    flex: 1;
+    min-height: 44px;
+    padding: 0 4px;
     font-size: 15px;
-    font-weight: bold;
+    font-weight: 600;
+    color: #d3e2e5;
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
 }
+.tabs button:hover{ color: white; background: var(--teal); }
+.tabs button[aria-current="page"]{ color: #ffe27a; border-bottom-color: var(--gold); }
+.tabs button:focus-visible{ outline-offset: -4px; }
 
-.leaflet-popup-content p{
-    margin-top: 2px;
-    margin-bottom: 5px;
-    color: rgb(207, 233, 11);
+.tools{
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    padding: 14px 14px 10px;
+    background: var(--teal-tint);
 }
-
-.leaflet-control-attribution.leaflet-control {
-    background: rgb(21, 21, 20);
-    color: rgb(255, 255, 255);
-    height: auto;
-    font-size: 13px;
-    border: 1px solid red;
-    margin-right: 3px;
-    margin-bottom: 20px;
-    display: none !important;
+.tools input{
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    color: inherit;
+    background: white;
+    border: 1px solid #8fa3a8;
+    border-radius: 22px;
+    padding: 0 16px;
 }
-
-.leaflet-control-scale-line {
-    background-color: black;
+.tools button{
+    height: 44px;
+    padding: 0 14px;
+    font-weight: 600;
+    white-space: nowrap;
     color: white;
-    border: 1px solid red;
-    margin-bottom: 45px;
-    margin-left: 35px;
-    height:19px;
-    text-shadow: 1px 1px rgb(5, 5, 5);
-
+    background: var(--teal);
+    border: 0;
+    border-radius: 22px;
 }
+.tools button:hover{ background: var(--teal-dark); }
 
-#info_text{
-    text-align: center;
+#status{ margin: 0; padding: 0 16px 8px; font-size: 14px; color: var(--muted); }
+
+#list{ display: grid; gap: 10px; margin: 0; padding: 2px 14px 20px; list-style: none; }
+#list button{
+    display: flex;
     align-items: center;
-    font-size: 18px;
-    border: 1px solid red;
-    width: 330px;
-    height: 28px;
-    background-color: rgb(2, 35, 35);
-    opacity: 0.80;
+    gap: 14px;
+    width: 100%;
+    padding: 10px 14px 10px 10px;
+    text-align: left;
+    color: inherit;
+    background: white;
+    border: 0;
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(3, 45, 56, 0.16);
+    transition: box-shadow 0.15s, transform 0.15s;
+}
+#list button:hover{ box-shadow: 0 6px 16px rgba(3, 45, 56, 0.22); transform: translateY(-2px); }
+.arch{      /* photo in a pointed arch with a gold edge */
+    flex: none;
+    width: 72px;
+    height: 84px;
+    padding: 2.5px;
+    background: var(--gold);
+    -webkit-mask: var(--arch) center / 100% 100%;
+    mask: var(--arch) center / 100% 100%;
+}
+.arch img{
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #cfdcdf;
+    -webkit-mask: var(--arch) center / 100% 100%;
+    mask: var(--arch) center / 100% 100%;
+}
+#list .words{ flex: 1; min-width: 0; }
+#list b, #list .city{ display: block; }
+#list b{ font-size: 16px; line-height: 1.3; color: var(--teal-dark); }
+#list .city{ margin-top: 2px; font-size: 14px; color: var(--muted); }
+#list .miles{ flex: none; font-size: 14px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+
+/* ---- One masjid ---- */
+#detail{ position: relative; min-height: 100%; padding-bottom: 24px; outline: none; background: white; }
+.back{
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1;
+    min-height: 40px;
+    padding: 0 16px;
+    font-weight: 600;
+    color: var(--teal);
+    background: white;
+    border: 0;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(3, 45, 56, 0.35);
+}
+.back:hover{ background: #fff6cc; }
+.hero{ position: relative; height: 270px; background: var(--teal); }
+.hero img{ display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero::after{ content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(3, 35, 45, 0.92) 78%); }
+.hero h2{
+    position: absolute;
+    inset: auto 18px 14px;
+    z-index: 1;
+    margin: 0;
+    font: 700 26px/1.2 var(--heading);
     color: white;
-    margin-right: 38px;
-    border-radius: 5px;
-    margin-top: 28px;
-    
 }
-
-.madinacommunitycenter{
-    color: orange;
-}
-
-/* give a background color when hovered on icon */
-.leaflet-marker-icon:hover{
-    background-color: rgb(95, 157, 238);
-    border-radius: 5px;
-    border: 1px solid rgb(177, 12, 177);
-
-}
-
-/* change the font size for the leaflet attributes */
-.authorattributes{
-    font-size: 10px;
-}
-
-.attributs{
-    font-size: 10px;
-}
-
-
-
-.leaflet-control-zoom.leaflet-bar.leaflet-control{
-    margin-top: 65px;
-}
-
-
-#copyright {
+.body{ padding: 16px 18px 0; }
+.body p{ margin: 0; }
+.phone{ font-weight: 600; color: var(--teal); }
+.actions{ display: flex; gap: 6px; margin: 18px 0; }
+.actions > *{
+    flex: 1;
+    padding: 4px 0;
     text-align: center;
-    margin-top: 0px;
-    color: #000000;
-    font-size: 15px;
-    background-image: linear-gradient(80deg, #d3f8e2, #d3f8e2,#d3f8e2 );
-    height: 20px;
-    padding-top: 7px;
-    opacity: 0.90;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--teal);
+    background: none;
+    border: 0;
+    border-radius: 12px;
+}
+.actions svg{
+    display: block;
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 5px;
+    padding: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    background: var(--teal-tint);
+    border-radius: 50%;
+}
+.actions > :first-child svg{ color: white; background: var(--teal); }
+.actions > :hover svg{ color: var(--teal-dark); background: var(--gold); }
 
+.prayers{
+    margin-bottom: 14px;
+    padding: 16px 8px 8px;
+    color: white;
+    background: var(--teal) url("../img/pattern.svg");
+    border-radius: 16px;
+}
+.prayers h3{ margin: 0 12px; font: 700 20px/1.2 var(--heading); }
+.prayers .date{ margin: 0 12px 8px; font-size: 14px; color: #cfe0e3; }
+.times{ width: 100%; border-collapse: separate; border-spacing: 0; }
+.times th, .times td{ padding: 8px 12px; }
+.times th{ text-align: left; font-weight: 500; }
+.times td{ text-align: right; font-variant-numeric: tabular-nums; }
+.times .next th, .times .next td{ font-weight: 700; color: var(--teal-dark); background: var(--gold); }
+.times .next th{ border-radius: 10px 0 0 10px; }
+.times .next td{ border-radius: 0 10px 10px 0; }
+.times small{ margin-left: 8px; font-size: 14px; font-weight: 500; }
+.body .note{ margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+
+img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linear-gradient(#cfe3e6, #f3ecd2) !important; }
+.hero img.drawn{ padding: 34px 40px 74px; }
+.fix{ display: inline-block; padding: 6px 0; font-size: 14px; color: var(--teal); }
+
+/* ---- Quran, resources and about ---- */
+.card{ margin: 14px; padding: 16px; background: white; border-radius: 14px; box-shadow: 0 1px 3px rgba(3, 45, 56, 0.16); }
+.card h2, .group-title{ margin: 0 0 8px; font: 700 20px/1.2 var(--heading); color: var(--teal); }
+.card p{ margin: 0 0 10px; }
+.card a{ color: var(--teal); }
+.card .note{ margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+
+.arabic{ margin: 0; font: 27px/2.2 "Amiri Quran", "Traditional Arabic", serif; text-align: right; direction: rtl; }
+.verse{ color: white; background: var(--teal) url("../img/pattern.svg"); }
+.verse h2{ color: #ffe27a; }
+.verse .where{ margin: 0; font-size: 14px; color: #cfe0e3; }
+
+.choices{ position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; padding: 8px 14px; background: var(--teal-tint); }
+.choices label{ flex: 1; min-width: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.choices select{
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin-top: 2px;
+    padding: 0 8px;
+    font: 500 16px system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: white;
+    border: 1px solid #8fa3a8;
+    border-radius: 10px;
+}
+#reader{ margin: 6px 14px 20px; padding: 4px 16px; background: white; border-radius: 14px; }
+#reader h2{ margin: 14px 0 0; font: 700 24px/1.2 var(--heading); color: var(--teal); text-align: center; }
+#reader > .note{ margin: 4px 0 10px; font-size: 14px; color: var(--muted); text-align: center; }
+#reader .bismillah{ text-align: center; }
+.ayah{ padding: 14px 0; border-top: 1px solid var(--line); }
+.ayah.playing{ margin: 0 -16px; padding: 14px 16px; background: #fff8dc; }
+.ayah .meaning{ margin: 6px 0; }
+.ayah .meaning[dir="rtl"]{ font-size: 18px; line-height: 1.9; }
+.ayah button{
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--teal);
+    background: var(--teal-tint);
+    border: 0;
+    border-radius: 18px;
+}
+.ayah button:hover{ background: var(--gold); }
+
+.dates .big{ margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.dates table{ width: 100%; border-collapse: collapse; }
+.dates th, .dates td{ padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+.dates th{ text-align: left; font-weight: 600; }
+.dates td{ text-align: right; }
+.dates small{ display: block; font-size: 14px; color: var(--muted); }
+
+.tasbih{ text-align: center; }
+#bead{
+    display: block;
+    width: 150px;
+    height: 150px;
+    margin: 4px auto 10px;
+    color: white;
+    background: var(--teal);
+    border: 5px solid var(--gold);
+    border-radius: 50%;
+    touch-action: manipulation;
+    user-select: none;
+}
+#bead:active{ background: var(--teal-dark); }
+#bead b{ display: block; font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#bead-reset{ min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--teal); background: none; border: 0; text-decoration: underline; }
+
+.group-title{ margin: 22px 16px 0; }
+.links{ margin: 8px 14px 14px; padding: 0; list-style: none; overflow: hidden; background: white; border-radius: 14px; box-shadow: 0 1px 3px rgba(3, 45, 56, 0.16); }
+.links li + li{ border-top: 1px solid var(--line); }
+.links a{ display: block; padding: 11px 16px; color: var(--text); text-decoration: none; }
+.links a:hover{ background: #fff8dc; }
+.links b{ display: block; color: var(--teal); }
+
+.card a.write{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    font-weight: 600;
+    text-decoration: none;
+    color: white;
+    background: var(--teal);
+    border-radius: 24px;
+}
+.card a.write:hover{ background: var(--teal-dark); }
+
+/* ---- Map ---- */
+#map{ grid-area: map; background: #dfe8ea; z-index: 0; }
+
+/* Soften the Google map so the masjids stand out */
+.leaflet-tile-pane .soft{ filter: saturate(0.5) brightness(1.03); }
+
+.pin{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    border: 2px solid var(--teal);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(3, 45, 56, 0.45);
+}
+.leaflet-container .leaflet-marker-pane .pin img{ width: 72%; height: auto; }   /* stronger than Leaflet's own rule */
+.pin.chosen{ background: var(--gold); border-width: 3px; }
+.pin.chosen::before{        /* ring that spreads out from the open masjid */
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border: 3px solid var(--teal);
+    border-radius: 50%;
+    animation: spread 2s ease-out infinite;
+}
+@keyframes spread{ to{ transform: scale(1.8); opacity: 0; } }
+.pin:hover{ background: #fff6cc; }
+.leaflet-marker-icon:focus-visible{ outline: 3px solid var(--gold); }
+
+.group svg{ display: block; width: 54px; height: 54px; filter: drop-shadow(0 2px 3px rgba(3, 45, 56, 0.45)); }
+.group .edge{ fill: var(--gold); }
+.group .fill{ fill: var(--teal); }
+.group:hover .fill{ fill: #0a6277; }
+.group b{ position: absolute; inset: 0; font: 700 17px/54px system-ui, "Segoe UI", Arial, sans-serif; text-align: center; color: white; }
+
+@media (prefers-reduced-motion: reduce){
+    .pin.chosen::before{ animation: none; }
+    #list button{ transition: none; }
 }
 
-.madinahcommunitycentermoved{
-    font-size: 11px;
-    color: rgb(255, 255, 255);
+.leaflet-touch .leaflet-bar, .leaflet-bar, .leaflet-touch .leaflet-control-layers, .leaflet-control-layers{
+    overflow: hidden;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(3, 45, 56, 0.3);
+}
+.leaflet-bar a{ color: var(--teal); }
+.leaflet-tooltip{ font: 600 14px/1.3 system-ui, "Segoe UI", Arial, sans-serif; color: var(--text); }
+.leaflet-container a.show-all{ font-size: 22px; color: var(--teal); }
+.leaflet-container .leaflet-control-attribution{
+    margin: 0 10px 10px;
+    padding: 6px 14px;
+    font: 500 14px/1.4 system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    color: white;
+    background: var(--teal);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    box-shadow: 0 2px 8px rgba(3, 45, 56, 0.35);
+}
+.leaflet-container .leaflet-control-attribution a{ font-weight: 700; color: #ffe27a; }
+.leaflet-control-attribution span{ margin: 0 5px; opacity: 0.6; }
+.leaflet-control-layers-toggle,
+.leaflet-retina .leaflet-control-layers-toggle{
+    background-image: url("../img/layers.svg");
+    background-size: 24px 24px;
+}
+.leaflet-control-layers-base label{ padding: 4px 0; font-size: 14px; }
+
+/* Gold line between the left panel and the map */
+@media (min-width: 761px){
+    .top, .panel{ border-right: 3px solid var(--gold); }
+}
+
+/* ---- Phones: map on top, list below ---- */
+@media (max-width: 760px){
+    body{
+        grid-template: auto 40% minmax(0, 1fr) / minmax(0, 1fr);
+        grid-template-areas: "top" "map" "panel";
+    }
+    .top{ min-height: 104px; padding: 12px 16px 0; }
+    .top::before{ height: 44px; background-size: auto 44px; }
+    .top[data-sky="night"]::after{ inset: 0 0 40px; }
+    .top h1{ font-size: 23px; }
+    .top p{ margin-top: 0; }
+    .hero{ height: 220px; }
+    .leaflet-container .leaflet-control-attribution{ margin: 0 6px 6px; padding: 3px 10px; font-size: 12px; }
+
+    /* The Quran, resources and about pages use the whole screen */
+    body:not([data-tab="masjids"]){ grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); grid-template-areas: "top" "panel"; }
+    body:not([data-tab="masjids"]) #map{ display: none; }
 }
