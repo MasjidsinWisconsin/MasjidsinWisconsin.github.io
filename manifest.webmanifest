@@ -1,0 +1,22 @@
+{
+    "name": "Masjids in Wisconsin",
+    "short_name": "WI Masjids",
+    "description": "Find a masjid in Wisconsin, with prayer times, Jumu'ah times, directions and the Quran.",
+    "id": "./",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#054150",
+    "theme_color": "#054150",
+    "lang": "en",
+    "categories": ["lifestyle", "navigation"],
+    "icons": [
+        {"src": "img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+        {"src": "img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    ],
+    "shortcuts": [
+        {"name": "Read the Quran", "url": "./#quran"},
+        {"name": "Islamic dates and tasbih", "url": "./#more"}
+    ]
+}
