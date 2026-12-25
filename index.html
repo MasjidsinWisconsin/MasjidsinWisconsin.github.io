@@ -2,12 +2,34 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Masjids in Wisconsin</title>
     <meta name="description" content="Find a masjid or Islamic center in Wisconsin: map, today's prayer times, directions, phone numbers and photos.">
     <meta name="theme-color" content="#054150">
 
-    <link rel="icon" href="img/Masjid.png">
+    <!-- The preview shown when a link is shared. The picture needs a full address. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Masjids in Wisconsin">
+    <meta property="og:title" content="Masjids in Wisconsin">
+    <meta property="og:description" content="Find a masjid near you: map, prayer times, Jumu'ah, directions, Quran and azan.">
+    <meta property="og:image" content="https://mapsandmathacademy.com/MasjidsInWisconsin/img/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Masjids in Wisconsin, with a drawing of a masjid">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <script>
+        // Before anything is drawn: dark, unless the visitor chose light
+        (function() {
+            var theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+        })();
+    </script>
+
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="img/icon-192.png">
+    <link rel="apple-touch-icon" href="img/icon-apple.png">
     <link rel="stylesheet" href="css/leaflet.css">
     <link rel="stylesheet" href="css/MarkerCluster.css">
     <link rel="stylesheet" href="css/style.css">
@@ -17,16 +39,20 @@
 <header class="top" id="top">
     <h1>Masjids in Wisconsin</h1>
     <p id="next"></p>
+    <p id="hijri"></p>
+    <button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g></svg></button>
+    <button type="button" id="azan-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4M12 5V3"/></svg></button>
+    <ul id="strip" aria-label="Today's prayer times"></ul>
 </header>
 
 <main id="map" aria-label="Map of masjids"></main>
 
 <section class="panel" aria-label="Masjids and resources">
     <nav class="tabs" aria-label="Sections">
-        <button type="button" data-tab="masjids">Masjids</button>
-        <button type="button" data-tab="quran">Quran</button>
-        <button type="button" data-tab="more">Resources</button>
-        <button type="button" data-tab="about">About</button>
+        <button type="button" data-tab="masjids"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5v-7h16v7zM6 13.5C6 9 10 8 12 5c2 3 6 4 6 8.5M12 5V2.5M10 20.5v-3a2 2 0 0 1 4 0v3"/></svg>Masjids</button>
+        <button type="button" data-tab="quran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13"/></svg>Quran</button>
+        <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/></svg>Resources</button>
+        <button type="button" data-tab="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.01"/></svg>About</button>
     </nav>
     <div class="pages">
     <div id="page-masjids">
@@ -35,6 +61,7 @@
             <input id="search" type="search" placeholder="Search by name, city or ZIP" aria-label="Search by name, city or ZIP" autocomplete="off">
             <button id="near" type="button">Near me</button>
         </div>
+        <div id="filters" role="group" aria-label="Show only"></div>
         <p id="status" role="status"></p>
         <ul id="list"></ul>
     </div>
@@ -51,7 +78,9 @@
     </div>
 
     <div id="page-more" hidden>
+        <div class="card" id="ramadan-card"></div>
         <div class="card dates" id="dates"></div>
+        <div class="card" id="clock-card"></div>
         <div class="card tasbih">
             <h2>Tasbih counter</h2>
             <button type="button" id="bead"><b id="bead-count">0</b><span id="bead-text">SubhanAllah</span></button>
@@ -61,6 +90,13 @@
     </div>
 
     <div id="page-about" hidden>
+        <ul id="numbers" aria-label="The map in numbers"></ul>
+        <div class="card about" id="install-card">
+            <h2>Keep it on your phone</h2>
+            <p>Add this map to your home screen. It opens like an app, and the masjid list and prayer times also work without a connection.</p>
+            <button type="button" class="write" id="install" hidden>Install the app</button>
+            <p class="note" id="install-help">On iPhone: tap Share, then Add to Home Screen. On Android: open the browser menu, then Add to Home screen.</p>
+        </div>
         <div class="card about">
             <h2>Abdullah Ameen</h2>
             <p>I made this map to help people find masjids and Islamic centers in Wisconsin.</p>
@@ -70,19 +106,27 @@
         <div class="card about">
             <h2>Good to know</h2>
             <p>Prayer times here are calculated, so ask your masjid for its iqamah and Jumu’ah times. Phone numbers and addresses can change.</p>
+            <p>Jumu’ah times, services and history come from each masjid’s own website where it has one, or from the source named on its page. <span id="checked"></span></p>
+            <p>Azan recordings, shortened, from Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Adhan_in_Shalqar_mosque.webm" target="_blank" rel="noopener">Shalqar</a> by Esetok (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">Makkah</a> by Seyfula Islam (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) and <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Aaqib Azeez</a> (CC0).</p>
             <p>The Quran text, translations and recitation (Mishary Alafasy) come from <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>. The map is built with <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Other websites linked here are run by others.</p>
         </div>
     </div>
     </div>
 </section>
 
+<dialog id="month" aria-label="Table of prayer times"></dialog>
+<dialog id="azan" aria-label="Azan alert"></dialog>
+<div id="azan-banner" role="alert" hidden></div>
+
 <script src="js/leaflet.js"></script>
 <script src="js/smooth-wheel.js"></script>
 <script src="js/leaflet.markercluster.js"></script>
 <script src="js/adhan.min.js"></script>
 <script src="js/Masjids_Location.js"></script>
+<script src="js/masjid-details.js"></script>
 <script src="js/script.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/azan.js"></script>
 
 </body>
 </html>

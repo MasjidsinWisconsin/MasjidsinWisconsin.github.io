@@ -1,15 +1,5 @@
 // Quran reader, resources, Islamic dates, tasbih counter and the author's contact.
-// Uses make(), zone and writeTo() from script.js.
-
-// Remember a choice between visits; some browsers don't allow it, and that's fine
-function remember(name, value) {
-    try {
-        if (value === undefined) return localStorage.getItem(name);
-        localStorage.setItem(name, value);
-    } catch (e) {}
-    return null;
-}
-
+// Uses make(), remember(), hijri(), masjids and writeTo() from script.js.
 
 // ---------- Quran ----------
 var quranService = 'https://api.alquran.cloud/v1/';
@@ -179,8 +169,6 @@ translationSelect.addEventListener('change', readSurah);
 
 
 // ---------- Islamic dates ----------
-var hijriText = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric'});
-var hijriNumbers = new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura', {timeZone: 'UTC', day: 'numeric', month: 'numeric'});
 var specialDays = {
     '1/1': 'Islamic New Year', '1/10': 'Day of Ashura', '9/1': 'First day of Ramadan',
     '10/1': 'Eid al-Fitr', '12/9': 'Day of Arafah', '12/10': 'Eid al-Adha'
@@ -191,13 +179,12 @@ function drawDates() {
     place.textContent = '';
     var now = wisconsinDay(0);
     var start = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 12);
-    place.append(make('h2', '', 'Islamic dates'), make('p', 'big', hijriText.format(start)));
+    place.append(make('h2', '', 'Islamic dates'), make('p', 'big', hijri(now)));
     var table = make('table');
     var found = {};
     for (var i = 0; i < 360; i++) {
         var date = new Date(start + i * 86400000);
-        var parts = {};
-        hijriNumbers.formatToParts(date).forEach(function(part) { parts[part.type] = part.value; });
+        var parts = hijriParts(wisconsinDay(i));
         var name = specialDays[parts.month + '/' + parts.day];
         if (!name || found[name]) continue;
         found[name] = true;
@@ -210,6 +197,56 @@ function drawDates() {
         cell.append(make('small', '', i === 0 ? 'today' : i === 1 ? 'tomorrow' : 'in ' + i + ' days'));
     }
     place.append(table, make('p', 'note', 'Expected dates from the Umm al-Qura calendar. Your masjid may announce a different day, based on moon sighting. Each Islamic day begins at sunset the evening before.'));
+}
+
+
+// ---------- Ramadan and the clock change ----------
+// Both cards use the masjid chosen in the Ramadan card
+var cardMasjid = null;
+
+function drawRamadanCard() {
+    var place = document.getElementById('ramadan-card');
+    cardMasjid = chosen || cardMasjid || masjids.filter(isSaved)[0] || masjids.filter(function(m) { return m.id === 'islamic-center-of-madison'; })[0];
+    var month = ramadan();
+    var select = make('select');
+    masjids.forEach(function(m) { select.add(new Option(m.name, m.id)); });
+    select.value = cardMasjid.id;
+    select.addEventListener('change', function() {
+        cardMasjid = masjids.filter(function(m) { return m.id === select.value; })[0];
+    });
+    var label = make('label', 'pick', 'Masjid');
+    label.append(select);
+    place.textContent = '';
+    place.append(make('h2', '', 'Ramadan ' + month.year),
+        make('p', '', month.first > 0 ? 'Expected to begin on ' + dayName(month.first) + ', in ' + month.first + (month.first === 1 ? ' day.' : ' days.')
+            : 'Today is day ' + (1 - month.first) + '. Ramadan Mubarak!'),
+        label, plainButton('See suhoor and iftar times', 'write', function() { showRamadan(cardMasjid); }));
+}
+
+// Hours between Wisconsin and UTC on a day counted from today
+function clockOffset(add) {
+    var day = wisconsinDay(add);
+    return new Intl.DateTimeFormat('en-US', {timeZone: zone, timeZoneName: 'shortOffset'})
+        .formatToParts(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate(), 18))
+        .filter(function(part) { return part.type === 'timeZoneName'; })[0].value;
+}
+
+function drawClockCard() {
+    var place = document.getElementById('clock-card');
+    var change = 1;
+    while (change < 370 && clockOffset(change) === clockOffset(change - 1)) change++;
+    place.hidden = change === 370;      // the clocks no longer change
+    if (place.hidden) return;
+    var summer = clockOffset(0) === 'GMT-5';
+    place.textContent = '';
+    place.append(make('h2', '', 'Daylight saving time'),
+        make('p', '', 'It is ' + (summer ? 'on' : 'off') + ' now. Clocks go ' + (summer ? 'back' : 'forward') + ' one hour on ' + dayName(change) + '.'),
+        make('p', '', 'You don\u2019t need to change anything: prayer times, Ramadan times and the azan alert adjust by themselves.'),
+        plainButton('See the times around the change', 'write', function() {
+            showTimes(cardMasjid, 'Clocks go ' + (summer ? 'back' : 'forward') + ' one hour on ' + dayName(change) + '. These times already include it. ISNA method, ' + asrName() + ' Asr.',
+                Math.max(0, change - 4), change + 4, ['Day'].concat(prayers.map(function(p) { return p[0]; })), prayers.map(function(p) { return p[1]; }));
+        }),
+        make('p', 'note', 'Jumu\u2019ah and iqamah times are set by each masjid, and many change them around this date.'));
 }
 
 
@@ -282,10 +319,59 @@ resources.forEach(function(group) {
 document.getElementById('write').href = writeTo('Masjids in Wisconsin: an idea');
 
 
+// ---------- The map in numbers ----------
+function countOf(test) { return masjids.filter(test).length; }
+
+(function() {
+    var cities = {};
+    masjids.forEach(function(m) { cities[m.city] = true; });
+    [[masjids.length, 'masjids and centers'], [Object.keys(cities).length, 'cities and towns'],
+        [countOf(function(m) { return m.jumuah.length; }), 'with Jumu\u2019ah times'],
+        [countOf(function(m) { return m.services.indexOf('school') !== -1; }), 'with children\u2019s classes']
+    ].forEach(function(fact) {
+        var item = make('li');
+        item.append(make('b', '', String(fact[0])), make('span', '', fact[1]));
+        document.getElementById('numbers').append(item);
+    });
+    document.getElementById('checked').textContent = 'Details last checked on ' + detailsChecked + '.';
+})();
+
+
+// ---------- Install as an app ----------
+// Android and desktop browsers offer a prompt; on iPhone the visitor does it from the Share menu
+var installPrompt = null;
+var installButton = document.getElementById('install');
+
+if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.getElementById('install-card').hidden = true;
+
+window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    installPrompt = e;
+    installButton.hidden = false;
+    document.getElementById('install-help').hidden = true;
+});
+installButton.addEventListener('click', function() {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    installPrompt = null;
+    installButton.hidden = true;
+});
+window.addEventListener('appinstalled', function() { document.getElementById('install-card').hidden = true; });
+
+// Keeps the app working without a connection, see sw.js
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    navigator.serviceWorker.register('sw.js').catch(function() {});
+}
+
+
 // ---------- Open the right page ----------
 function pageOpened(name) {
     if (name === 'quran') startQuran();
-    if (name === 'more') drawDates();
+    if (name === 'more') {
+        drawRamadanCard();
+        drawDates();
+        drawClockCard();
+    }
 }
 document.addEventListener('tab', function(e) { pageOpened(e.detail); });
 pageOpened(tab);
