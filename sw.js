@@ -3,14 +3,14 @@
 // Photos and Quran text: the stored copy first, because they don't change.
 // Map tiles and recitations are not stored.
 // Raise the version, here and in index.html (?v=), after changing a css or js file or replacing a photo.
-var version = 5;
+var version = 6;
 var store = 'masjids-' + version;
 var files = [
-    './', 'manifest.webmanifest',
+    './', 'privacy.html', 'manifest.webmanifest',
     'css/leaflet.css', 'css/MarkerCluster.css', 'css/style.css',
     'css/fonts/amiri-quran.woff2', 'css/fonts/el-messiri-700.woff2',
     'js/leaflet.js', 'js/smooth-wheel.js', 'js/leaflet.markercluster.js', 'js/adhan.min.js',
-    'js/Masjids_Location.js', 'js/masjid-details.js', 'js/script.js', 'js/extras.js', 'js/azan.js', 'js/visitor.js',
+    'js/Masjids_Location.js', 'js/masjid-details.js', 'js/script.js', 'js/extras.js', 'js/azan.js', 'js/visitor.js', 'js/mymasjid.js', 'data/updates.json',
     'audio/mustafa-2.mp3', 'audio/mustafa-4.mp3', 'audio/shalqar-2.mp3', 'audio/shalqar-4.mp3', 'audio/makkah-2.mp3', 'audio/makkah-4.mp3', 'audio/azeez-2.mp3', 'audio/azeez-4.mp3',
     'img/Masjid.png', 'img/layers.svg', 'img/pattern.svg', 'img/skyline.svg', 'img/icon-192.png'
 ].map(function(file) {

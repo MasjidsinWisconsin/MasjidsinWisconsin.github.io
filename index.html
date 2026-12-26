@@ -12,7 +12,7 @@
     <meta property="og:site_name" content="My Masjid">
     <meta property="og:title" content="My Masjid">
     <meta property="og:description" content="Find a masjid in Wisconsin: map, prayer times, Jumu'ah, directions, Quran and azan.">
-    <meta property="og:image" content="https://mapsandmathacademy.com/MasjidsInWisconsin/img/share.jpg?v=5">
+    <meta property="og:image" content="https://mapsandmathacademy.com/MasjidsInWisconsin/img/share.jpg?v=6">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="My Masjid, with a drawing of a masjid">
@@ -31,9 +31,9 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="img/icon-192.png">
     <link rel="apple-touch-icon" href="img/icon-apple.png">
-    <link rel="stylesheet" href="css/leaflet.css?v=5">
-    <link rel="stylesheet" href="css/MarkerCluster.css?v=5">
-    <link rel="stylesheet" href="css/style.css?v=5">
+    <link rel="stylesheet" href="css/leaflet.css?v=6">
+    <link rel="stylesheet" href="css/MarkerCluster.css?v=6">
+    <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -59,10 +59,12 @@
     <div id="page-masjids">
     <div id="list-view">
         <section class="card" id="away" aria-label="Outside Wisconsin" hidden></section>
+        <section class="card" id="mine" aria-label="My masjid" hidden></section>
         <div class="tools">
             <input id="search" type="search" placeholder="Search by name, city or ZIP" aria-label="Search by name, city or ZIP" autocomplete="off">
             <button id="near" type="button">Near me</button>
         </div>
+        <button type="button" id="finder-open">Which Jumu’ah can I make?</button>
         <div id="filters" role="group" aria-label="Show only"></div>
         <p id="status" role="status"></p>
         <ul id="list"></ul>
@@ -111,6 +113,7 @@
             <p>Jumu’ah times, services and history come from each masjid’s own website where it has one, or from the source named on its page. <span id="checked"></span></p>
             <p>Azan recordings, shortened: Hafiz Mustafa Özcan, shared with his permission. From Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Adhan_in_Shalqar_mosque.webm" target="_blank" rel="noopener">Shalqar</a> by Esetok (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Adhan,_Great_Mosque_of_Mecca_-_Jan_21,_2013.webm" target="_blank" rel="noopener">Makkah</a> by Seyfula Islam (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>) and <a href="https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3" target="_blank" rel="noopener">Aaqib Azeez</a> (CC0).</p>
             <p>The Quran text, translations and recitation (Mishary Alafasy) come from <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>, and the Dari translation from <a href="https://quranenc.com" target="_blank" rel="noopener">QuranEnc</a>. The map is built with <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>. Other websites linked here are run by others.</p>
+            <p><a href="privacy.html">Your privacy</a>: no accounts, no ads and no tracking.</p>
         </div>
     </div>
     </div>
@@ -118,18 +121,20 @@
 
 <dialog id="month" aria-label="Table of prayer times"></dialog>
 <dialog id="azan" aria-label="Azan alert"></dialog>
+<dialog id="finder" aria-label="Jumu’ah finder"></dialog>
 <div id="azan-banner" role="alert" hidden></div>
 
-<script src="js/leaflet.js?v=5"></script>
-<script src="js/smooth-wheel.js?v=5"></script>
-<script src="js/leaflet.markercluster.js?v=5"></script>
-<script src="js/adhan.min.js?v=5"></script>
-<script src="js/Masjids_Location.js?v=5"></script>
-<script src="js/masjid-details.js?v=5"></script>
-<script src="js/script.js?v=5"></script>
-<script src="js/extras.js?v=5"></script>
-<script src="js/azan.js?v=5"></script>
-<script src="js/visitor.js?v=5"></script>
+<script src="js/leaflet.js?v=6"></script>
+<script src="js/smooth-wheel.js?v=6"></script>
+<script src="js/leaflet.markercluster.js?v=6"></script>
+<script src="js/adhan.min.js?v=6"></script>
+<script src="js/Masjids_Location.js?v=6"></script>
+<script src="js/masjid-details.js?v=6"></script>
+<script src="js/script.js?v=6"></script>
+<script src="js/extras.js?v=6"></script>
+<script src="js/azan.js?v=6"></script>
+<script src="js/visitor.js?v=6"></script>
+<script src="js/mymasjid.js?v=6"></script>
 
 </body>
 </html>

@@ -16,6 +16,7 @@
         {"src": "img/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
     ],
     "shortcuts": [
+        {"name": "Find a Jumu'ah", "url": "./#jumuah"},
         {"name": "Read the Quran", "url": "./#quran"},
         {"name": "Islamic dates and tasbih", "url": "./#more"}
     ]

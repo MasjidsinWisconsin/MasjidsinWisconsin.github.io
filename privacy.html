@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Privacy - My Masjid</title>
+    <meta name="description" content="What My Masjid keeps on your device, and which services it uses.">
+    <meta name="theme-color" content="#054150">
+    <link rel="icon" href="img/icon-192.png">
+    <script>
+        var theme = null;
+        try { theme = localStorage.getItem('theme'); } catch (e) {}
+        document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+    </script>
+    <style>
+        @font-face{ font-family: "El Messiri"; src: url("css/fonts/el-messiri-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+        :root{ --text: #16282d; --muted: #55686e; --accent: #054150; --page: #e8f0f1; --surface: #ffffff; color-scheme: light; }
+        [data-theme="dark"]{ --text: #e3ecee; --muted: #9fb3b9; --accent: #7fd0de; --page: #0e1f25; --surface: #17303a; color-scheme: dark; }
+        body{ margin: 0; color: var(--text); background: var(--page); font: 16px/1.6 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+        header{ padding: calc(20px + env(safe-area-inset-top)) 20px 20px; color: white; background: linear-gradient(#04182b, #0b3a4f); border-bottom: 3px solid #e9c62b; }
+        header > *, main{ max-width: 680px; margin: 0 auto; }
+        h1{ font: 700 30px/1.2 "El Messiri", Georgia, serif; }
+        h2{ margin: 26px 0 6px; font: 700 21px/1.3 "El Messiri", Georgia, serif; color: var(--accent); }
+        main{ box-sizing: border-box; margin: 20px auto 40px; padding: 6px 22px 22px; background: var(--surface); border-radius: 14px; }
+        a{ color: var(--accent); }
+        header a{ display: inline-block; padding: 8px 0; font-weight: 600; color: #ffe27a; }
+        li{ margin: 6px 0; }
+        .date{ color: var(--muted); }
+        :focus-visible{ outline: 3px solid #e9c62b; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+<header>
+    <a href="./">&larr; Back to My Masjid</a>
+    <h1>Your privacy</h1>
+</header>
+<main>
+    <h2>In short</h2>
+    <p>My Masjid has no accounts, no ads, no cookies and no tracking. The author doesn&rsquo;t receive your location or anything you choose in the app.</p>
+
+    <h2>Your location</h2>
+    <p>The app asks for your location only when you tap a button that needs it, such as &ldquo;Near me&rdquo;. Your device then works out the distances and prayer times itself. If you have already allowed it, the app may check your location again when it opens.</p>
+    <p>If you are outside Wisconsin, or you set the azan for your own location, that location is saved on your device so that the right times show next time. It isn&rsquo;t sent to the author.</p>
+
+    <h2>What is kept on your device</h2>
+    <ul>
+        <li>Your masjid and the masjids you saved</li>
+        <li>Your azan and Asr settings, and the light or dark theme</li>
+        <li>The surah and translation you last read</li>
+        <li>Your location, only in the cases above</li>
+        <li>Copies of the app&rsquo;s files and of surahs you opened, so that they work without a connection</li>
+    </ul>
+    <p>To delete all of it, clear this website&rsquo;s data in your browser settings.</p>
+
+    <h2>Services the app uses</h2>
+    <p>To show some things, your device contacts other services. Like any website, they can see your internet (IP) address and what was asked for, and they have their own privacy rules:</p>
+    <ul>
+        <li><b>Map:</b> <a href="https://www.esri.com/en-us/privacy/overview">Esri</a>, or <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> if you choose that map. They can see which part of the map is shown, and after &ldquo;Near me&rdquo; that is the area around you.</li>
+        <li><b>Quran text and recitation:</b> <a href="https://alquran.cloud">AlQuran Cloud</a> and Islamic Network, and <a href="https://quranenc.com">QuranEnc</a> for the Dari translation. They can see which surah or verse is asked for.</li>
+        <li><b>Hosting:</b> this website is stored on <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, which keeps visitors&rsquo; IP addresses for security.</li>
+    </ul>
+    <p>Links to other places, such as directions in Google Maps, a masjid&rsquo;s website or a phone number, open only when you tap them.</p>
+
+    <h2>If you write to the author</h2>
+    <p>Your email address and message are used only to answer you and to correct the app.</p>
+
+    <h2>Children</h2>
+    <p>The app is suitable for all ages and doesn&rsquo;t ask anyone, children included, for personal details.</p>
+
+    <h2>Questions</h2>
+    <p>Write to Abdullah Ameen, who makes this app: <a id="mail">contact the author</a>. If this page changes, the date below changes too.</p>
+    <p class="date">Last changed on December 26, 2026</p>
+</main>
+<script>
+    // Put together here so that simple spam robots don't find the address
+    document.getElementById('mail').href = 'mailto:' + ['abdullah.ameenn', 'gmail.com'].join('@') + '?subject=' + encodeURIComponent('My Masjid: privacy');
+</script>
+</body>
+</html>

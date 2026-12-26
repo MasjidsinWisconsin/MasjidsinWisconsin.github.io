@@ -223,7 +223,7 @@ var cardMasjid = null;
 
 function drawRamadanCard() {
     var place = document.getElementById('ramadan-card');
-    cardMasjid = chosen || cardMasjid || masjids.filter(isSaved)[0] || masjids.filter(function(m) { return m.id === 'islamic-center-of-madison'; })[0];
+    cardMasjid = chosen || cardMasjid || mine || masjids.filter(isSaved)[0] || masjids.filter(function(m) { return m.id === 'islamic-center-of-madison'; })[0];
     var month = ramadan();
     var select = make('select');
     masjids.forEach(function(m) { select.add(new Option(m.name, m.id)); });

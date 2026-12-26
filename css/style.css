@@ -122,11 +122,16 @@ button{ cursor: pointer; }
     padding: 0 12px;
     font-size: 16px;
     color: inherit;
-    background: var(--surface);
-    border: 1px solid var(--field);
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23054150' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") 14px center / 20px no-repeat;
+    border: 2px solid var(--accent);
     border-radius: 22px;
-    padding: 0 16px;
+    padding: 0 14px 0 42px;
+    box-shadow: 0 2px 6px rgba(3, 45, 56, 0.18);
 }
+.tools input::placeholder{ color: var(--muted); opacity: 1; }
+.tools input:focus{ border-color: var(--gold); outline: 3px solid rgba(233, 198, 43, 0.4); outline-offset: 0; }
+[data-theme="dark"] .tools input{ background-color: #24454f; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe27a' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E"); }
+[data-theme="dark"] .tools input::placeholder{ color: #cfdfe3; }
 .tools button{
     height: 44px;
     padding: 0 14px;
@@ -175,9 +180,16 @@ button{ cursor: pointer; }
     display: block;
     width: 100%;
     height: 100%;
-    background: url("../img/Masjid.png") 50% 84% / 114% auto no-repeat, linear-gradient(#cfe3e6, #f3ecd2);
+    background: radial-gradient(closest-side, rgba(0, 25, 32, 0.6), transparent) 50% 95% / 108% 13px no-repeat, linear-gradient(#cfe3e6, #f3ecd2);     /* shade on the ground, sky */
     -webkit-mask: var(--arch) center / 100% 100%;
     mask: var(--arch) center / 100% 100%;
+}
+.arch .drawing::before{      /* the masjid, with a shadow in its own shape */
+    content: "";
+    display: block;
+    height: 100%;
+    background: url("../img/Masjid.png") 50% 84% / 114% auto no-repeat;
+    filter: drop-shadow(1.5px 2px 1.5px rgba(0, 25, 32, 0.55));
 }
 #list .words{ flex: 1; min-width: 0; }
 #list b, #list .city{ display: block; }
@@ -395,7 +407,7 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 
 @media (prefers-reduced-motion: reduce){
     .pin.chosen::before{ animation: none; }
-    #list button{ transition: none; }
+    #list button, #filters button{ transition: none; }
 }
 
 .leaflet-touch .leaflet-bar, .leaflet-bar, .leaflet-touch .leaflet-control-layers, .leaflet-control-layers{
@@ -486,17 +498,39 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 #filters::-webkit-scrollbar{ display: none; }
 #filters button{
     flex: none;
-    min-height: 36px;
-    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px 0 10px;
     font-size: 14px;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--strong);
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
+    background: color-mix(in srgb, var(--chip) 13%, var(--surface));
+    border: 1px solid var(--chip);
+    border-color: color-mix(in srgb, var(--chip) 45%, var(--surface));
+    border-radius: 19px;
+    transition: transform 0.15s, box-shadow 0.15s;
 }
-#filters button:hover{ background: var(--hover); }
-#filters button[aria-pressed="true"]{ color: var(--teal-dark); background: var(--gold); border-color: var(--gold); }
+#filters svg{ width: 18px; height: 18px; fill: none; stroke: var(--chip); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#filters button:hover{ border-color: var(--chip); box-shadow: 0 3px 8px rgba(3, 45, 56, 0.2); transform: translateY(-1px); }
+#filters button[aria-pressed="true"]{ color: var(--chip-on); background: var(--chip); border-color: var(--chip); }
+#filters button[aria-pressed="true"] svg{ stroke: currentColor; }
+#filters{ --chip-on: white; }
+#filters .rose{ --chip: #c2284a; }
+#filters .amber{ --chip: #946200; }
+#filters .blue{ --chip: #1f66b0; }
+#filters .violet{ --chip: #7a45b0; }
+#filters .slate{ --chip: #4f6670; }
+#filters .green{ --chip: #1d7a4c; }
+[data-theme="dark"] #filters{ --chip-on: #0b1c22; }
+[data-theme="dark"] #filters .rose{ --chip: #ff8ba0; }
+[data-theme="dark"] #filters .amber{ --chip: #f2c94c; }
+[data-theme="dark"] #filters .blue{ --chip: #82bdf5; }
+[data-theme="dark"] #filters .violet{ --chip: #c9a2f2; }
+[data-theme="dark"] #filters .slate{ --chip: #b3c6cd; }
+[data-theme="dark"] #filters .green{ --chip: #7fd6a4; }
 @media (min-width: 761px){ #filters{ flex-wrap: wrap; } }
 .tag{ display: inline-block; margin: 6px 6px 0 0; padding: 2px 9px; font-size: 13px; font-weight: 600; color: var(--accent); background: var(--teal-tint); border-radius: 10px; }
 .tag.saved{ color: var(--heart); }
@@ -563,10 +597,10 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 .nearby small{ flex: none; font-size: 14px; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---- 30 days of prayer times ---- */
-#month, #azan{ width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 18px; color: var(--text); background: var(--surface); border: 0; border-top: 4px solid var(--gold); border-radius: 16px; }
+#month, #azan, #finder{ width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 18px; color: var(--text); background: var(--surface); border: 0; border-top: 4px solid var(--gold); border-radius: 16px; }
 #month[open]{ display: flex; flex-direction: column; }
-#month::backdrop, #azan::backdrop{ background: rgba(3, 30, 38, 0.65); }
-#month h2, #azan h2{ margin: 0; font: 700 22px/1.2 var(--heading); color: var(--accent); }
+#month::backdrop, #azan::backdrop, #finder::backdrop{ background: rgba(3, 30, 38, 0.65); }
+#month h2, #azan h2, #finder h2{ margin: 0; font: 700 22px/1.2 var(--heading); color: var(--accent); }
 #month p{ margin: 4px 0 12px; font-size: 14px; color: var(--muted); }
 .month-scroll{ min-height: 0; overflow: auto; }
 .month-scroll table{ width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -644,8 +678,37 @@ img.drawn{ object-fit: contain !important; padding: 12% 8% 4%; background: linea
 .away-close{ position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; font-size: 24px; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 50%; }
 .away-close:hover{ background: var(--hover); }
 .away-links{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.away-links button{ min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--field); border-radius: 20px; }
-.away-links button:hover{ background: var(--hover); }
+.away-links button, .away-links a{ min-height: 40px; padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--field); border-radius: 20px; }
+.away-links button:hover, .away-links a:hover{ background: var(--hover); }
+
+/* ---- My masjid and the Jumu'ah finder ---- */
+.away-links a{ display: inline-flex; align-items: center; text-decoration: none; }
+#mine{ border-top: 4px solid var(--gold); }
+#mine .tag{ margin: 0 0 6px; }
+.iqamah{ width: 100%; border-collapse: collapse; }
+.iqamah th, .iqamah td{ padding: 6px 0; border-top: 1px solid var(--line); }
+.iqamah th{ font-weight: 500; text-align: left; }
+.iqamah td{ font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.notices{ margin: 0; padding: 0; list-style: none; }
+.notices li{ margin: 0 0 10px; padding: 10px 14px; background: var(--hover); border-left: 4px solid var(--gold); border-radius: 8px; }
+.notices b, .notices span{ display: block; }
+.notices a{ color: var(--accent); }
+.follow{ width: 100%; min-height: 48px; margin: 0 0 14px; font-weight: 700; color: #032d38; background: var(--gold); border: 0; border-radius: 24px; }
+.follow[aria-pressed="true"]{ color: var(--accent); background: none; border: 2px solid var(--gold); }
+#finder-open{ display: block; width: calc(100% - 28px); min-height: 44px; margin: 0 14px 10px; font-weight: 700; color: #032d38; background: var(--gold); border: 0; border-radius: 22px; }
+#finder-open:hover, .follow:not([aria-pressed="true"]):hover{ background: #ffe27a; }
+#finder{ width: min(480px, calc(100vw - 24px)); overflow-y: auto; }
+#finder h3{ margin: 16px 0 6px; font: 700 18px/1.2 var(--heading); color: var(--accent); }
+#finder .note{ margin: 10px 0; font-size: 14px; color: var(--muted); }
+#finder .note:empty{ display: none; }
+.finder-day{ margin: 4px 0 12px; font-weight: 600; }
+.finder-list{ margin: 0; padding: 0; list-style: none; }
+.finder-list button{ display: block; width: 100%; padding: 10px 4px; text-align: left; color: var(--muted); background: none; border: 0; border-top: 1px solid var(--line); }
+.finder-list button:hover{ background: var(--hover); }
+.finder-list b, .finder-list span{ display: block; }
+.finder-list b, .finder-list .when{ color: var(--strong); }
+.finder-list .leave{ font-weight: 700; color: var(--accent); }
+.finder-list .late b, .finder-list .late .when{ font-weight: 500; color: var(--muted); }
 
 /* ---- About extras ---- */
 #numbers{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px; padding: 0; list-style: none; }

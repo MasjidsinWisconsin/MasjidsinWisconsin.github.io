@@ -31,13 +31,6 @@ var themeTiles = {
 };
 var themeMap = L.layerGroup();
 
-var googleMap = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
-    minZoom: 2,
-    maxZoom: 20,
-    subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
-    attribution: 'Basemap: &copy; ' + link('https://www.google.com/maps', 'Google')
-});
-
 var openStreetMap = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     minZoom: 2,
     maxZoom: 20,
@@ -187,8 +180,7 @@ L.control.layers({
     'Esri Streets': esriStreets,
     'Light or dark, like the app': themeMap,
     'OpenStreetMap': openStreetMap,
-    'Esri Satellite': esriImagery,
-    'Google Map': googleMap
+    'Esri Satellite': esriImagery
 }, null, {position: 'topright'}).addTo(map);
 
 
@@ -265,22 +257,24 @@ function toggleSaved(masjid) {
     showList();
 }
 
-// Filter chips above the list; more than one can be on
+// Filter chips above the list: name, test, colour (see style.css) and icon. More than one can be on
 function has(service) {
     return function(masjid) { return masjid.services.indexOf(service) !== -1; };
 }
 var filters = [
-    ['Saved', isSaved],
-    ['Jumu\u2019ah times', function(masjid) { return masjid.jumuah.length > 0; }],
-    ['Children\u2019s classes', has('school')],
-    ['Women\u2019s space', has('women')],
-    ['Funeral', has('funeral')],
-    ['Wheelchair', has('wheelchair')]
+    ['Saved', isSaved, 'rose', '<path d="M12 20.5S3.5 15.6 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.3-8.5 11.2-8.5 11.2z"/>'],
+    ['Jumu\u2019ah times', function(masjid) { return masjid.jumuah.length > 0; }, 'amber', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'],
+    ['Children\u2019s classes', has('school'), 'blue', '<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13"/>'],
+    ['Women\u2019s space', has('women'), 'violet', '<path d="M12 3a4.5 4.5 0 0 1 4.5 4.5c0 2-.6 3.300-1.600 4.300L19.500 20.500h-15l4.600-8.700c-1-1-1.600-2.300-1.600-4.300A4.500 4.500 0 0 1 12 3z"/><circle cx="12" cy="8" r="1.800"/>'],
+    ['Funeral services', has('funeral'), 'slate', '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'],
+    ['Wheelchair', has('wheelchair'), 'green', '<circle cx="10" cy="4" r="1.6"/><path d="M10 8v6.500h5.500l2.500 5M10 11h4.500M7.300 11.800a5 5 0 1 0 6.900 6.400"/>']
 ];
 var activeFilters = [];
 
 filters.forEach(function(filter) {
-    var chip = make('button', '', filter[0]);
+    var chip = make('button', filter[2]);
+    chip.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + filter[3] + '</svg>';
+    chip.append(filter[0]);
     chip.type = 'button';
     chip.setAttribute('aria-pressed', 'false');
     chip.addEventListener('click', function() {
@@ -423,12 +417,13 @@ function timesTable(masjid, add) {
 }
 
 // Header: the sky follows the sun, and the line names the next prayer.
-// It uses the open masjid, or else the visitor's location outside Wisconsin, or Madison.
+// It uses the open masjid, or else the visitor's location outside Wisconsin, their own masjid, or Madison.
 var madison = {city: 'Madison, WI', latlng: L.latLng(43.0731, -89.4012)};
+var mine = masjids.filter(function(m) { return m.id === remember('mine'); })[0] || null;     // the masjid they follow, see mymasjid.js
 var away = null;        // where the visitor is, when that is outside Wisconsin, see visitor.js
 
 function drawHeader() {
-    var place = chosen || away || madison;
+    var place = chosen || away || mine || madison;
     var t = prayerTimes(place, 0);
     var now = new Date();
     var next = nextPrayer(place);
@@ -482,6 +477,10 @@ function action(icon, text, url) {
         }
     }
     return element;
+}
+
+function directionsTo(masjid) {
+    return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(masjid.name + ', ' + masjid.address);
 }
 
 function share(masjid, button) {
@@ -723,15 +722,16 @@ function drawDetail(masjid) {
     if (here) body.append(make('p', 'note', miles(masjid).toFixed(1) + ' miles from you, in a straight line'));
 
     var actions = make('div', 'actions');
-    actions.append(action('directions', 'Directions', 'https://www.google.com/maps/dir/?api=1&destination=' +
-        encodeURIComponent(masjid.name + ', ' + masjid.address)));
+    actions.append(action('directions', 'Directions', directionsTo(masjid)));
     if (masjid.phone) actions.append(action('call', 'Call', phoneLink));
     if (masjid.website) actions.append(action('website', 'Website', masjid.website));
     var shareButton = action('share', 'Share');
     shareButton.addEventListener('click', function() { share(masjid, shareButton); });
     actions.append(shareButton);
 
-    body.append(actions);
+    var news = make('div');
+    news.id = 'masjid-news';        // filled by mymasjid.js
+    body.append(actions, news);
 
     if (masjid.about || masjid.services.length) {
         var about = section('About');
@@ -766,6 +766,7 @@ function drawDetail(masjid) {
     body.append(fix);
     detail.append(back, heart, hero, body);
     drawTimes(masjid);
+    document.dispatchEvent(new CustomEvent('masjid'));
 }
 
 function choose(masjid, move) {
