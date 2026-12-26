@@ -305,17 +305,12 @@ function showList() {
     found.forEach(function(masjid) {
         var button = make('button');
         button.type = 'button';
-        var photo = make('img');
-        photo.loading = 'lazy';
-        photo.alt = '';
-        photo.src = masjid.photo;
-        if (masjid.drawn) photo.className = 'drawn';
         var text = make('span', 'words');
         text.append(make('b', '', masjid.name), make('span', 'city', masjid.city));
         if (masjid.jumuah.length) text.append(make('span', 'tag', 'Jumu\u2019ah ' + masjid.jumuah[0][1]));
         if (isSaved(masjid)) text.append(make('span', 'tag saved', '\u2665 Saved'));
         var arch = make('span', 'arch');
-        arch.append(photo);
+        arch.append(make('span', 'drawing'));       // the same drawing for all; the photo is on the masjid's page
         var shadow = make('span', 'arch-shadow');       // the arch is cut out with a mask, which would cut its own shadow too
         shadow.append(arch);
         button.append(shadow, text);

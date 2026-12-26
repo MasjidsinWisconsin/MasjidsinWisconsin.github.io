@@ -159,9 +159,9 @@ button{ cursor: pointer; }
 #list button:hover{ box-shadow: 0 6px 16px rgba(3, 45, 56, 0.22); transform: translateY(-2px); }
 /* A soft line around the arch, drawn in its own shape: a CSS shadow can turn into a rectangle in some browsers */
 .arch-shadow{ position: relative; flex: none; }
-.arch-shadow::before{ content: ""; position: absolute; inset: -5px; opacity: 0.7; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 82 94'%3E%3Cg fill='none' stroke='%23001218' stroke-opacity='.17' stroke-linejoin='round'%3E%3Cpath stroke-width='8' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3Cpath stroke-width='6' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3Cpath stroke-width='4' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3Cpath stroke-width='2' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100%; }
+.arch-shadow::before{ content: ""; position: absolute; inset: -5px; opacity: 0.35; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 82 94'%3E%3Cg fill='none' stroke='%23001218' stroke-opacity='.17' stroke-linejoin='round'%3E%3Cpath stroke-width='8' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3Cpath stroke-width='6' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3Cpath stroke-width='4' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3Cpath stroke-width='2' d='M0 80V38C0 21 17 13 36 0c19 13 36 21 36 38v42q0 4-4 4H4q-4 0-4-4z'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100%; }
 [data-theme="dark"] .arch-shadow::before{ opacity: 1; }
-.arch{      /* photo in a pointed arch with a gold edge */
+.arch{      /* drawing in a pointed arch with a gold edge */
     position: relative;
     display: block;
     width: 72px;
@@ -171,12 +171,11 @@ button{ cursor: pointer; }
     -webkit-mask: var(--arch) center / 100% 100%;
     mask: var(--arch) center / 100% 100%;
 }
-.arch img{
+.arch .drawing{
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    background: #cfdcdf;
+    background: url("../img/Masjid.png") 50% 84% / 114% auto no-repeat, linear-gradient(#cfe3e6, #f3ecd2);
     -webkit-mask: var(--arch) center / 100% 100%;
     mask: var(--arch) center / 100% 100%;
 }
