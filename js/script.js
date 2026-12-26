@@ -205,6 +205,11 @@ var near = document.getElementById('near');
 var tab = 'masjids';
 var tabButtons = document.querySelectorAll('.tabs button');
 
+function openTab(name) {
+    showTab(name);
+    history.replaceState(null, '', '#' + name);
+}
+
 function showTab(name) {
     if (tab === 'masjids' && name !== tab && !chosen) listScroll = panel.scrollTop;
     var changed = tab !== name;
@@ -415,7 +420,7 @@ function timesTable(masjid, add) {
             head.append(make('small', '', timeLeft(time)));
         }
         line.append(head);
-        line.insertCell().textContent = clock(time);
+        line.insertCell().textContent = clock(time, masjid.zone);
     }
     prayers.forEach(function(prayer) { addRow(prayer[0], today[prayer[1]], prayer[1] === next.key); });
     if (next.time && !next.key) addRow(next.name, next.time, true);
@@ -423,11 +428,12 @@ function timesTable(masjid, add) {
 }
 
 // Header: the sky follows the sun, and the line names the next prayer.
-// It uses the open masjid, or Madison when none is open.
+// It uses the open masjid, or else the visitor's location outside Wisconsin, or Madison.
 var madison = {city: 'Madison, WI', latlng: L.latLng(43.0731, -89.4012)};
+var away = null;        // where the visitor is, when that is outside Wisconsin, see visitor.js
 
 function drawHeader() {
-    var place = chosen || madison;
+    var place = chosen || away || madison;
     var t = prayerTimes(place, 0);
     var now = new Date();
     var next = nextPrayer(place);
@@ -435,8 +441,8 @@ function drawHeader() {
         now < t.fajr || now >= t.isha ? 'night' : now < t.sunrise ? 'dawn' : now < t.asr ? 'day' : now < t.maghrib ? 'late' : 'sunset';
     var line = document.getElementById('next');
     line.textContent = '';
-    line.append(make('b', '', next.name + ' ' + clock(next.time)), ' ' + timeLeft(next.time) + ' \u00b7 ' + place.city.split(',')[0]);
-    document.getElementById('hijri').textContent = hijri(wisconsinDay(0));
+    line.append(make('b', '', next.name + ' ' + clock(next.time, place.zone)), ' ' + timeLeft(next.time) + ' \u00b7 ' + place.city.split(',')[0]);
+    document.getElementById('hijri').textContent = hijri(wisconsinDay(0, place.zone));
 
     // all of today's prayers in one strip; after Isha it marks tomorrow's Fajr
     var strip = document.getElementById('strip');
@@ -446,7 +452,7 @@ function drawHeader() {
         var isNext = prayer[1] === (next.key || 'fajr');
         var time = isNext ? next.time : t[prayer[1]];
         var cell = make('li', isNext ? 'now' : time < now ? 'past' : '');
-        cell.append(make('span', '', prayer[0]), make('b', '', clock(time).replace(/ [AP]M/, '')));
+        cell.append(make('span', '', prayer[0]), make('b', '', clock(time, place.zone).replace(/ [AP]M/, '')));
         strip.append(cell);
     });
 }
@@ -579,14 +585,14 @@ function showTimes(masjid, words, first, last, names, keys, numbered) {
     var rows = table.createTBody();
     for (var i = first; i <= last; i++) {
         var times = prayerTimes(masjid, i);
-        var day = wisconsinDay(i);
+        var day = wisconsinDay(i, masjid.zone);
         var row = rows.insertRow();
         if (day.getDay() === 5) row.className = 'friday';
         var name = make('th', '', day.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}));
         if (numbered) name.prepend(make('b', 'fast', String(i - first + 1)));
         name.scope = 'row';
         row.append(name);
-        keys.forEach(function(key) { row.insertCell().textContent = clock(times[key]).replace(/ [AP]M/, ''); });
+        keys.forEach(function(key) { row.insertCell().textContent = clock(times[key], masjid.zone).replace(/ [AP]M/, ''); });
     }
     var buttons = make('div', 'month-actions');
     buttons.append(plainButton('Print', '', function() { window.print(); }), plainButton('Close', '', function() { monthBox.close(); }));
@@ -855,6 +861,7 @@ near.addEventListener('click', function() {
             .bindTooltip('You are here').addTo(map);
         search.value = '';
         showList();
+        visitorAt(here);
         panel.scrollTop = 0;
         var nearest = masjids.slice().sort(function(a, b) { return miles(a) - miles(b); }).slice(0, 3);
         map.fitBounds(L.latLngBounds([here].concat(nearest.map(function(m) { return m.latlng; }))), {padding: [50, 50], maxZoom: 14});

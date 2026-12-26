@@ -1,6 +1,6 @@
 {
-    "name": "Masjids in Wisconsin",
-    "short_name": "WI Masjids",
+    "name": "My Masjid",
+    "short_name": "My Masjid",
     "description": "Find a masjid in Wisconsin, with prayer times, Jumu'ah times, directions and the Quran.",
     "id": "./",
     "start_url": "./",

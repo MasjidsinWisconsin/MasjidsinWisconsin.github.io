@@ -1,15 +1,18 @@
 // Azan alert: plays the opening takbirs at the prayer times the visitor chooses.
 // A web page can only do this while it is open; phones stop it in the background.
-// The recordings are from Wikimedia Commons, cut after 2 or 4 takbirs; the About page names their authors.
+// The recordings are cut after 2 or 4 takbirs; the About page names their authors.
 // To add a voice: put NAME-2.mp3 and NAME-4.mp3 in audio/, and add it here, in sw.js and on the About page.
 // Uses make(), plainButton(), remember(), prayerTimes(), clock() and masjids from script.js, stopPlaying() from extras.js.
 
-var azanVoices = [['makkah', 'Makkah'], ['shalqar', 'Shalqar masjid'], ['azeez', 'Aaqib Azeez (shortest)']];
-var azan = {on: false, voice: 'makkah', picked: false, count: 4, place: 'islamic-center-of-madison', prayers: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], before: 0, awake: false, spot: null};
+var azanVoices = [['mustafa', 'Hafiz Mustafa \u00d6zcan'], ['makkah', 'Makkah'], ['shalqar', 'Shalqar masjid'], ['azeez', 'Aaqib Azeez']];
+var azan = {on: false, voice: 'mustafa', picked: false, count: 2, place: 'islamic-center-of-madison', prayers: ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'], before: 0, awake: false, spot: null};
 try { Object.assign(azan, JSON.parse(remember('azan')) || {}); } catch (e) {}
 
-// Shalqar was the first default and was saved for everyone; keep it only for those who chose it
-if (azan.voice === 'shalqar' && !azan.picked) azan.voice = 'makkah';
+// Earlier defaults were saved for everyone; keep them only for those who chose a voice or a number of takbirs
+if (!azan.picked) {
+    azan.voice = 'mustafa';
+    azan.count = 2;
+}
 if (!azanVoices.some(function(voice) { return voice[0] === azan.voice; })) azan.voice = azanVoices[0][0];
 
 var azanBox = document.getElementById('azan');
@@ -199,6 +202,7 @@ function drawAzan() {
             azan.spot = [position.coords.latitude, position.coords.longitude];
             message.textContent = 'Using your location and your device\u2019s time zone. It is stored only on this device.';
             saveAzan();
+            visitorAt(L.latLng(azan.spot[0], azan.spot[1]));
         }, function() {
             select.value = before;
             message.textContent = 'Your location wasn\u2019t found or is blocked. Choose the masjid closest to you.';
@@ -223,7 +227,7 @@ function drawAzan() {
     azanBox.textContent = '';
     azanBox.append(make('h2', '', 'Azan alert'), azanNext, power, place, message,
         choice('Voice', azanVoices, azan.voice, function(value) { azan.voice = value; azan.picked = true; saveAzan(); playAzan().catch(function() {}); }),
-        choice('Allahu Akbar', [[2, '2 times'], [4, '4 times']], azan.count, function(value) { azan.count = Number(value); saveAzan(); }),
+        choice('Allahu Akbar', [[2, '2 times'], [4, '4 times']], azan.count, function(value) { azan.count = Number(value); azan.picked = true; saveAzan(); }),
         choice('When', [[0, 'At the prayer time'], [5, '5 minutes before'], [10, '10 minutes before'], [15, '15 minutes before'], [30, '30 minutes before']],
             azan.before, function(value) { azan.before = Number(value); saveAzan(); }),
         which);
@@ -232,10 +236,11 @@ function drawAzan() {
     drawNextAzan();
 }
 
-// Opened from the bell, or from a masjid's page with that masjid chosen
+// Opened from the bell, or with a masjid or the visitor's location (away) chosen
 function openAzan(masjid) {
     if (masjid) {
-        azan.place = masjid.id;
+        azan.place = masjid.id || 'here';
+        if (!masjid.id) azan.spot = [masjid.latlng.lat, masjid.latlng.lng];
         saveAzan();
     }
     drawAzan();

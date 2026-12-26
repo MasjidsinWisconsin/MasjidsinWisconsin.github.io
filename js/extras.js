@@ -7,6 +7,8 @@ var translations = [
     ['en.sahih', 'English: Saheeh International'],
     ['en.yusufali', 'English: Yusuf Ali'],
     ['en.pickthall', 'English: Pickthall'],
+    ['ps.abdulwali', 'Pashto: Abdul Wali'],
+    ['dari', 'Dari: Muhammad Anwar Badakhshani'],
     ['ur.jalandhry', 'Urdu: Jalandhry'],
     ['es.cortes', 'Spanish: Cortes'],
     ['so.abduh', 'Somali: Abduh'],
@@ -33,6 +35,21 @@ function ask(path) {
         if (!answer.ok) throw new Error('Quran service: ' + answer.status);
         return answer.json();
     }).then(function(answer) { return answer.data; });
+}
+
+// A surah in Arabic and in the chosen translation. Dari comes from another service, so give it the same form
+function askSurah(number, translation) {
+    if (translation !== 'dari') return ask('surah/' + number + '/editions/quran-uthmani,' + translation);
+    var dari = fetch('https://quranenc.com/api/v1/translation/sura/dari_badkhashani/' + number).then(function(answer) {
+        if (!answer.ok) throw new Error('QuranEnc: ' + answer.status);
+        return answer.json();
+    });
+    return Promise.all([ask('surah/' + number + '/quran-uthmani'), dari]).then(function(both) {
+        return [both[0], {
+            edition: {language: 'prs', direction: 'rtl'},
+            ayahs: both[1].result.map(function(ayah) { return {text: ayah.translation}; })
+        }];
+    });
 }
 
 function noQuran(place, retry) {
@@ -106,7 +123,7 @@ function readSurah() {
     remember('translation', translationSelect.value);
     reader.textContent = '';
     reader.append(make('p', 'note', 'Loading\u2026'));
-    ask('surah/' + number + '/editions/quran-uthmani,' + translationSelect.value).then(function(both) {
+    askSurah(number, translationSelect.value).then(function(both) {
         if (request !== latest) return;
         var surah = both[0];
         reader.textContent = '';
@@ -316,7 +333,7 @@ resources.forEach(function(group) {
 
 
 // ---------- Author ----------
-document.getElementById('write').href = writeTo('Masjids in Wisconsin: an idea');
+document.getElementById('write').href = writeTo('My Masjid: an idea');
 
 
 // ---------- The map in numbers ----------
